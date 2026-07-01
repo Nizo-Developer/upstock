@@ -1,7 +1,7 @@
 .container {
   background-color: #f0f0f0;
   height: 100vh;
-  width: 100vw;
+  width: 100%;
   padding: 1rem;
   padding-bottom: 0;
 }
@@ -72,7 +72,7 @@
 /*? HEAD END */
 
 .items {
-  width: calc(100vw - 2rem);
+  width: 100%;
   padding: 1rem;
   padding-right: 10px;
   overflow-y: auto;
@@ -100,6 +100,7 @@
   flex-direction: column;
   flex: 1;
   overflow: hidden;
+  content-visibility: auto;
   box-shadow: 0 0 10px -4px #333;
 }
 

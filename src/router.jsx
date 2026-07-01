@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
 import Stock from "./pages/Stock";
 import MainLayout from "./layouts/MainLayout";
+import History from "./pages/History";
 
 const router = createBrowserRouter([
   {
@@ -11,10 +12,10 @@ const router = createBrowserRouter([
         index: true,
         element: <Stock />
       },
-      // {
-      //   path: "about",
-      //   element: <About />
-      // }
+      {
+        path: "history",
+        element: <History />
+      }
     ]
   }
 ]);

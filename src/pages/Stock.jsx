@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "../css/pages/Stock.module.css";
 import { Minus, Plus, Search, Trash, Trash2, Trash2Icon } from "lucide-react";
+import { useHistory } from "../contexts/HistoryContext";
+import { hisNow } from "../js/utils/dateHistory";
+import { useProduct } from "../contexts/ProductContext";
 
 const d = {
   HCL: [
@@ -1511,7 +1514,6 @@ const d = {
 
 export default function Stock() {
   const [search, setSearch] = useState("");
-  const [data, setData] = useState(d);
   const [addProduct, setAddProduct] = useState(null);
   const [addItem, setAddItem] = useState(false);
 
@@ -1522,8 +1524,21 @@ export default function Stock() {
   const productDisplayRef = useRef(null);
   const productValueRef = useRef(null);
 
+  const { product, setProduct } = useProduct();
+  const { history, setHistory } = useHistory();
+
+  useEffect(() => {
+    if (!Object.keys(product).length) {
+      setProduct(d);
+    }
+  }, []);
+
+  useEffect(() => {
+    console.dir(history, { depth: null, color: true });
+  }, [history]);
+
   const updateStock = (product, id, action) => {
-    setData((prev) => ({
+    setProduct((prev) => ({
       ...prev,
       [product]: prev[product].map((item, index) =>
         index == id
@@ -1535,10 +1550,37 @@ export default function Stock() {
           : item,
       ),
     }));
+
+    const now = hisNow();
+
+    // if (!history[now]) {
+    //   setHistory((prev) => ({
+    //     ...prev,
+    //     [now]: [
+    //       {
+    //         [product]: {
+    //           [id]: (action == "-" ? -1 : 1)
+    //         }
+    //       }
+    //     ],
+    //   }));
+    // }
+
+    setHistory((prev) => ({
+      ...prev,
+      [now]: {
+        ...(prev[now] ?? {}),
+
+        [product]: {
+          ...(prev[now]?.[product] ?? {}),
+          [id]: (prev[now]?.[product]?.[id] ?? 0) + (action == "-" ? -1 : 1),
+        },
+      },
+    }));
   };
 
   const removeWeight = (product, id) => {
-    setData((prev) => ({
+    setProduct((prev) => ({
       ...prev,
       [product]: prev[product].filter((item, index) => index !== id),
     }));
@@ -1565,7 +1607,7 @@ export default function Stock() {
       return;
     }
 
-    setData((prev) => ({
+    setProduct((prev) => ({
       ...prev,
       [product]: [
         ...prev[product],
@@ -1583,17 +1625,17 @@ export default function Stock() {
 
   const addItemCard = () => {
     if (!itemName.length) {
-      return 
+      return;
     }
 
-    setData((prev) => ({
+    setProduct((prev) => ({
       ...prev,
-      [itemName]: []
-    }))
+      [itemName]: [],
+    }));
 
-    setItemName('')
-    setAddItem(false)
-  }
+    setItemName("");
+    setAddItem(false);
+  };
 
   return (
     <div className={styles.container}>
@@ -1626,7 +1668,7 @@ export default function Stock() {
           </div>
         </div>
         <div className={styles.items}>
-          {Object.entries(data).map(([key, value], index) => {
+          {Object.entries(product).map(([key, value], index) => {
             if (
               search.length &&
               !key.toLowerCase().startsWith(search.toLowerCase())
@@ -1667,14 +1709,14 @@ export default function Stock() {
                         <div className={styles.stock}>
                           <button
                             className={styles.stockMinus}
-                            onClick={() => updateStock(key, windex, "-")}
+                            onMouseDown={() => updateStock(key, windex, "-")}
                           >
                             -
                           </button>
                           <div className={styles.stockDisplay}>{w.stock}</div>
                           <button
                             className={styles.stockPlus}
-                            onClick={() => updateStock(key, windex, "+")}
+                            onMouseDown={() => updateStock(key, windex, "+")}
                           >
                             +
                           </button>
